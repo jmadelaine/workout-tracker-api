@@ -1,0 +1,36 @@
+{
+    "name": "workout-tracker-api",
+    "version": "1.0.0",
+    "description": "a workout tracker api",
+    "private": true,
+    "main": "src/index.js",
+    "scripts": {
+        "start": "./node_modules/.bin/nodemon --exec babel-node src/index.js"
+    },
+    "keywords": [],
+    "author": "jonathan madelaine",
+    "license": "ISC",
+    "devDependencies": {
+        "@babel/core": "^7.2.2",
+        "@babel/plugin-proposal-class-properties": "^7.1.0",
+        "@babel/preset-env": "^7.2.3",
+        "@babel/preset-react": "^7.0.0",
+        "nodemon": "^1.18.9"
+    },
+    "dependencies": {
+        "@babel/cli": "^7.2.3",
+        "@babel/node": "^7.2.2",
+        "apollo-boost": "^0.1.24",
+        "apollo-cache-inmemory": "^1.4.0",
+        "apollo-client": "^2.4.9",
+        "apollo-link-http": "^1.5.9",
+        "apollo-server": "^2.3.1",
+        "babel-preset-env": "^1.7.0",
+        "dotenv": "^6.2.0",
+        "graphql": "^14.0.2",
+        "graphql-tag": "^2.10.1",
+        "neo4j-driver": "^1.7.2",
+        "neo4j-graphql-js": "^2.2.0",
+        "node-fetch": "^2.3.0"
+    }
+}

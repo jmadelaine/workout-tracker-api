@@ -1,0 +1,30 @@
+    type Exercise {
+        id: ID!
+        name: String!
+        diaryEntries: [DiaryEntry] # Workouts where this exercise featured
+    }
+
+    type Set {
+        reps: Int!
+        weightInGrams: Int!
+    }
+
+    type WorkoutExercise {
+        exerciseId: String!
+        exercise: Exercise!
+        sets: [Set]
+    }
+
+    type WorkoutTemplate {
+        id: ID!
+        exercises: [WorkoutExercise]
+    }
+
+    type Workout {
+        id: ID!
+        name: String
+        exercises: [WorkoutExercise]
+    }
+    
+    type Query {
+    }
