@@ -28,7 +28,7 @@ CREATE CONSTRAINT ON (ue:UserExercise) ASSERT exists(ue.name)
 
 
 // --------------------------------
-// CREATING USERS
+// USERS
 // --------------------------------
 
 // Check if user exists
@@ -39,11 +39,84 @@ RETURN u.username
 
 // Create user on sign up
 // make sure to check if user with username already exists
-CREATE (u:User{username:'jonny', passwordHash:'hash',passwordSalt:'salt'})
+CREATE (u:User { username: 'jonny', passwordHash: 'hash', passwordSalt: 'salt' })
 // We should probably return something here to show success
 
 // --------------------------------
-// CREATING EXERCISES
+// FRIENDS
+// --------------------------------
+
+// still need to implement:
+// set date friend request sent
+// set date friend request accepted 'became friends'
+
+// Get list of friends
+WITH 'jonny' AS username
+MATCH (u:User)-[friendship:IS_FRIEND]-(f:User)
+WHERE u.username = username
+AND friendship.accepted = true
+RETURN f
+
+// Get list of sent requests
+WITH 'jonny' AS username
+MATCH (u:User)-[friendship:IS_FRIEND]->(f:User)
+WHERE u.username = username
+AND friendship.accepted = false
+RETURN f
+
+// Get list of recieved requests
+WITH 'jonny' AS username
+MATCH (u:User)<-[friendship:IS_FRIEND]-(f:User)
+WHERE u.username = username
+AND friendship.accepted = false
+RETURN f
+
+// Send friend request
+WITH 'jonny' AS senderUsername, 'nicky' AS receiverUsername
+MATCH (sender:User)
+WHERE sender.username = senderUsername
+WITH sender, receiverUsername
+MATCH (receiver:User)
+WHERE receiver.username = receiverUsername
+WITH sender, receiver
+OPTIONAL MATCH (sender)-[f:IS_FRIEND]-(receiver)
+WITH f, sender, receiver
+FOREACH(f IN CASE WHEN f IS NULL THEN [1] ELSE [] END | CREATE (sender)-[:IS_FRIEND { accepted: false } ]->(receiver))
+
+// Cancel sent friend request
+WITH 'jonny' AS senderUsername, 'nicky' AS receiverUsername
+MATCH (sender:User)-[friendship:IS_FRIEND]->(receiver:User)
+WHERE sender.username = senderUsername
+AND receiver.username = receiverUsername
+AND friendship.accepted = false
+DELETE friendship
+
+// Accept friend request
+WITH 'jonny' AS senderUsername, 'nicky' AS receiverUsername
+MATCH (sender:User)-[friendship:IS_FRIEND]->(receiver:User)
+WHERE sender.username = senderUsername
+AND receiver.username = receiverUsername
+AND friendship.accepted = false
+SET friendship.accepted = true
+
+// Decline received friend request // This is same code as Cancel above
+WITH 'jonny' AS senderUsername, 'nicky' AS receiverUsername
+MATCH (sender:User)-[friendship:IS_FRIEND]->(receiver:User)
+WHERE sender.username = senderUsername
+AND receiver.username = receiverUsername
+AND friendship.accepted = false
+DELETE friendship
+
+// Unfriend
+WITH 'jonny' AS senderUsername, 'nicky' AS receiverUsername
+MATCH (sender:User)-[friendship:IS_FRIEND]-(receiver:User)
+WHERE sender.username = senderUsername
+AND receiver.username = receiverUsername
+AND friendship.accepted = true
+DELETE friendship
+
+// --------------------------------
+// EXERCISES
 // --------------------------------
 
 // Return list of Exercises for dropdown selector
@@ -56,10 +129,33 @@ MATCH (e:Exercise) RETURN e
 WITH 'bench press' AS exName, 'nicky' AS username
 MATCH (u:User)
 WHERE u.username = username
-MERGE (e:Exercise{name:exName})
+MERGE (e:Exercise { name: exName })
 WITH e, u, exName
-MERGE (e)<-[:REPRESENTS]-(ue:UserExercise{name:exName})<-[:HAS_EXERCISE]-(u)
+MERGE (e)<-[:REPRESENTS]-(ue:UserExercise { name: exName })<-[:HAS_EXERCISE]-(u)
 WITH ue
-CREATE (we:WorkoutExercise{date:'2019-01-19'})-[:IMPLEMENTS]->(ue)
+CREATE (we:WorkoutExercise{ date: '2019-01-19' })-[:IMPLEMENTS]->(ue)
+
+// --------------------------------
+// USER EXERCISES
+// --------------------------------
+
+// Return list of a User's UserExercises for dropdown selector
+WITH 'jonny' AS username
+MATCH (u:User)-[:HAS_EXERCISE]->(ue:UserExercise)
+where u.username = username
+RETURN ue
+
+// --------------------------------
+// FRIEND USER EXERCISES
+// --------------------------------
+
+// Return list of a Friend's Exercises for dropdown selector
+WITH 'jonny' AS username, 'nicky' AS friendUsername
+MATCH (u:User)-[:IS_FRIEND]-(f:User)
+WHERE u.username = username
+AND f.username = friendUsername
+WITH f
+MATCH (f)-[:HAS_EXERCISE]->(ue:UserExercise)
+RETURN ue
 
 
