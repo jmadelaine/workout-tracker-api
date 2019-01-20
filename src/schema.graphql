@@ -1,30 +1,20 @@
-    type Exercise {
-        id: ID!
-        name: String!
-        diaryEntries: [DiaryEntry] # Workouts where this exercise featured
-    }
+# First class citizen:
+type User {
+    id: ID!
+    exercises: [Exercise] @relation(name: "HAS_EXERCISE", direction: "OUT")
+}
 
-    type Set {
-        reps: Int!
-        weightInGrams: Int!
-    }
+# First class citizen: exercises are submitted by users and can be voted up or down.
+# Name is unique
+type Exercise {
+    id: ID!
+    name: String
+    workoutExercises: [WorkoutExercise]
+        @relation(name: "IMPLEMENTS", direction: "IN")
+}
 
-    type WorkoutExercise {
-        exerciseId: String!
-        exercise: Exercise!
-        sets: [Set]
-    }
-
-    type WorkoutTemplate {
-        id: ID!
-        exercises: [WorkoutExercise]
-    }
-
-    type Workout {
-        id: ID!
-        name: String
-        exercises: [WorkoutExercise]
-    }
-    
-    type Query {
-    }
+type WorkoutExercise {
+    id: ID!
+    exercise: Exercise @relation(name: "IMPLEMENTS", direction: "OUT")
+    sets: [Set] @relation(name: "HAS_SETS", direction: "OUT")
+}
