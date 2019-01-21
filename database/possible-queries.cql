@@ -126,14 +126,19 @@ MATCH (e:Exercise) RETURN e
 // Checks if there is an Exercise with the selected name, if not it creates one.
 // Then does the same for the UserExercise.
 // Relates UserExercise to Exercise and User
-WITH 'bench press' AS exName, 'nicky' AS username
+WITH
+'bench press' AS exName,
+'jonny' AS username,
+'2019-01-20' AS date,
+[5, 5, 5, 5, 5] AS workSetsReps,
+[6000, 7000, 8000, 9000, 10000] AS workSetsWeightsInGrams
 MATCH (u:User)
 WHERE u.username = username
 MERGE (e:Exercise { name: exName })
-WITH e, u, exName
+WITH e, u, exName, date, workSetsReps, workSetsWeightsInGrams
 MERGE (e)<-[:REPRESENTS]-(ue:UserExercise { name: exName })<-[:HAS_EXERCISE]-(u)
-WITH ue
-CREATE (we:WorkoutExercise{ date: '2019-01-19' })-[:IMPLEMENTS]->(ue)
+WITH ue, date, workSetsReps, workSetsWeightsInGrams
+CREATE (we:WorkoutExercise{ date: date, workSetsReps: workSetsReps, workSetsWeightsInGrams: workSetsWeightsInGrams })-[:IMPLEMENTS]->(ue)
 
 // --------------------------------
 // USER EXERCISES
