@@ -1,0 +1,43 @@
+type User {
+    id: ID!
+    username: String!
+    passwordHash: String!
+    passwordSalt: String!
+    userExercises: [Exercise]
+    friends: [User]
+}
+
+type Exercise {
+    id: ID!
+    name: String!
+    userExercises: [UserExercise]
+}
+
+type UserExercise {
+    id: ID!
+    name: String!
+    user: User!
+    workoutExercises: [WorkoutExercise]
+}
+
+type WorkoutExercise {
+    id: ID!
+    userExercise: UserExercise!
+}
+
+type Query {
+    getUsername: String
+    exercises: [Exercise]
+}
+
+# These are any actions that occur in the app where a database write action is needed
+type Mutation {
+    createUser(username: String!, password: String!): String
+    addWorkoutExercise(
+        username: String!
+        exerciseName: String!
+        date: String!
+        workSetsReps: [Int]!
+        workSetsWeightsInGrams: [Int]!
+    ): String
+}
