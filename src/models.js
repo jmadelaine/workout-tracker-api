@@ -1,4 +1,4 @@
-export const createUserModel = (email, username, passwordHash) => {
+export const createUser = (email, username, passwordHash) => {
     return {
         email,
         username,

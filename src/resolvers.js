@@ -1,10 +1,11 @@
 import { v1 as neo4j } from 'neo4j-driver'
 import bcrypt from 'bcrypt-nodejs'
+import jsonWebToken from 'jsonwebtoken'
 
-import { createUserModel } from './models'
+import { createUser } from './models'
 import QUERIES from './cypherQueries'
 
-let neo4jDriver = neo4j.driver(
+const neo4jDriver = neo4j.driver(
     process.env.NEO4J_URI || 'bolt://localhost:7687',
     neo4j.auth.basic(
         process.env.NEO4J_USERNAME || 'neo4j',
@@ -12,63 +13,84 @@ let neo4jDriver = neo4j.driver(
     )
 )
 
-const getObjectFromResult = result => {
-    // confirm we need to do all of this
-    if (!result) {
-        return null
-    }
-    if (!result.records) {
-        return null
-    }
-    if (!result.records[0]) {
-        return null
-    }
-    console.log(result.records[0])
-    return result.records[0]
-}
-
 const resolvers = {
     Query: {
         async exercises(_, args) {
             const neo4jSession = neo4jDriver.session()
             const result = await neo4jSession.run(QUERIES.GET_EXERCISES, args)
+            neo4jSession.close()
             return result.records.map(r => {
                 return r.get(0).properties
             })
         },
     },
     Mutation: {
-        async createUser(_, args) {
+        async signUp(_, { email, username, password }) {
             const neo4jSession = neo4jDriver.session()
-            const userExistsWithEmailResult = await neo4jSession.run(
+            const emailExistsResult = await neo4jSession.run(
                 QUERIES.GET_USER_BY_EMAIL,
-                args
+                { email }
             )
-            const userExistsWithEmailResultRecords =
-                userExistsWithEmailResult.records
-            if (userExistsWithEmailResultRecords.length > 0) {
-                throw new Error('user already exists with email')
+            const emailExistsResultRecords = emailExistsResult.records
+            if (emailExistsResultRecords.length > 0) {
+                neo4jSession.close()
+                throw new Error('email in use')
             }
-            const userExistsWithUsernameResult = await neo4jSession.run(
+            const usernameExistsResult = await neo4jSession.run(
                 QUERIES.GET_USER_BY_USERNAME,
-                args
+                { username }
             )
-            const userExistsWithUsernameResultRecords =
-                userExistsWithUsernameResult.records
-            if (userExistsWithUsernameResultRecords.length > 0) {
-                throw new Error('user already exists with username')
+            const usernameExistsResultRecords = usernameExistsResult.records
+            if (usernameExistsResultRecords.length > 0) {
+                neo4jSession.close()
+                throw new Error('username in use')
             }
-            const user = createUserModel(
-                args.email,
-                args.username,
-                bcrypt.hashSync(args.password)
+
+            const jwt = jsonWebToken.sign(
+                { username, email },
+                process.env.JWT_SECRET,
+                { expiresIn: '1y' }
             )
+
+            const user = createUser(email, username, bcrypt.hashSync(password))
             await neo4jSession.run(QUERIES.CREATE_USER, user)
-            console.log('user created')
+            neo4jSession.close()
+
+            return jwt
         },
+        async logIn(_, { email, password }) {
+            const neo4jSession = neo4jDriver.session()
+            const emailExistsResult = await neo4jSession.run(
+                QUERIES.GET_USER_BY_EMAIL,
+                { email }
+            )
+            neo4jSession.close()
+            const emailExistsResultRecords = emailExistsResult.records
+            if (emailExistsResultRecords.length > 0) {
+                const {
+                    username,
+                    passwordHash,
+                } = emailExistsResultRecords[0].get(0).properties
+                console.log(username)
+                const isValidPassword = bcrypt.compareSync(
+                    password,
+                    passwordHash
+                )
+                if (isValidPassword) {
+                    return jsonWebToken.sign(
+                        { username, email },
+                        process.env.JWT_SECRET,
+                        { expiresIn: '1d' }
+                    )
+                }
+            }
+            throw new Error('the email or password you entered was incorrect')
+        },
+
         async addWorkoutExercise(_, args) {
             const neo4jSession = neo4jDriver.session()
             await neo4jSession.run(QUERIES.CREATE_WORKOUT_EXERCISE, args)
+            neo4jSession.close()
         },
     },
     // Movie: {
