@@ -9,16 +9,23 @@ let neo4jDriver = neo4j.driver(
     )
 )
 
+const getObjectFromResult = result => {
+    // confirm we need to do all of this
+    if (!result) {
+        return null
+    }
+    if (!result.records) {
+        return null
+    }
+    if (!result.records[0]) {
+        return null
+    }
+    console.log(result.records[0])
+    return result.records[0]
+}
+
 const resolvers = {
     Query: {
-        async getUsername(_, args) {
-            const neo4jSession = neo4jDriver.session()
-            const result = await neo4jSession.run(QUERIES.GET_USERNAME, args)
-            return result.records.map(r => {
-                return r.get(0).properties
-            })
-        },
-
         async exercises(_, args) {
             const neo4jSession = neo4jDriver.session()
             const result = await neo4jSession.run(QUERIES.GET_EXERCISES, args)
@@ -31,14 +38,20 @@ const resolvers = {
         async createUser(_, args) {
             const neo4jSession = neo4jDriver.session()
             const userResult = await neo4jSession.run(QUERIES.GET_USER, args)
-            const existingUser = userResult.records[0].get(0)
-            console.log(existingUser)
-            if (existingUser != null) {
-                console.log('user already exists')
-            } else {
-                await neo4jSession.run(QUERIES.CREATE_WORKOUT_EXERCISE, args)
-                console.log('user created')
+            console.log(userResult)
+            const userRecords = userResult.records
+            if (userRecords.length > 0) {
+                throw new Error('user already exists')
             }
+
+            // TODO: Create password hash and salt here from password
+            const params = {
+                username: args.username,
+                passwordHash: args.password,
+                passwordSalt: 'salt',
+            }
+            await neo4jSession.run(QUERIES.CREATE_USER, params)
+            console.log('user created')
         },
 
         async addWorkoutExercise(_, args) {

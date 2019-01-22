@@ -26,7 +26,6 @@ type WorkoutExercise {
 }
 
 type Query {
-    getUsername: String
     exercises: [Exercise]
 }
 
