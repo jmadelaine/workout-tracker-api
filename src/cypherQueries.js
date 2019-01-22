@@ -3,12 +3,15 @@ const QUERIES = {
     // USERS
     // --------------------------------
 
-    // Can be used to check if user exists - returns null if not
-    GET_USER: 'MATCH (u:User) WHERE u.username = $username RETURN u',
+    // Can be used to check if user exists
+    GET_USER_BY_USERNAME:
+        'WITH $username AS username MATCH (u:User) WHERE u.username = username RETURN u',
+    GET_USER_BY_EMAIL:
+        'WITH $email AS email MATCH (u:User) WHERE u.email = email RETURN u',
     // Make sure to check if username already exists
     // We should probably return something here to show success
     CREATE_USER:
-        'WITH $username AS username, $passwordHash AS passwordHash, $passwordSalt AS passwordSalt CREATE (u:User { username: username, passwordHash: passwordHash, passwordSalt: passwordSalt })',
+        'WITH $username AS username, $email AS email, $passwordHash AS passwordHash CREATE (u:User { username: username, email: email, passwordHash: passwordHash })',
 
     // --------------------------------
     // FRIENDS
@@ -71,11 +74,14 @@ export default QUERIES
 // // User username must be unique
 // CREATE CONSTRAINT ON (u:User) ASSERT u.username IS UNIQUE
 
+// // User must have an email
+// CREATE CONSTRAINT ON (u:User) ASSERT exists(u.email)
+
+// // User email must be unique
+// CREATE CONSTRAINT ON (u:User) ASSERT u.email IS UNIQUE
+
 // // User must have a password hash
 // CREATE CONSTRAINT ON (u:User) ASSERT exists(u.passwordHash)
-
-// // User must have a password salt
-// CREATE CONSTRAINT ON (u:User) ASSERT exists(u.passwordSalt)
 
 // // Exercise must have a name
 // CREATE CONSTRAINT ON (e:Exercise) ASSERT exists(e.name)

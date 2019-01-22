@@ -1,4 +1,7 @@
 import { v1 as neo4j } from 'neo4j-driver'
+import bcrypt from 'bcrypt-nodejs'
+
+import { createUserModel } from './models'
 import QUERIES from './cypherQueries'
 
 let neo4jDriver = neo4j.driver(
@@ -37,23 +40,32 @@ const resolvers = {
     Mutation: {
         async createUser(_, args) {
             const neo4jSession = neo4jDriver.session()
-            const userResult = await neo4jSession.run(QUERIES.GET_USER, args)
-            console.log(userResult)
-            const userRecords = userResult.records
-            if (userRecords.length > 0) {
-                throw new Error('user already exists')
+            const userExistsWithEmailResult = await neo4jSession.run(
+                QUERIES.GET_USER_BY_EMAIL,
+                args
+            )
+            const userExistsWithEmailResultRecords =
+                userExistsWithEmailResult.records
+            if (userExistsWithEmailResultRecords.length > 0) {
+                throw new Error('user already exists with email')
             }
-
-            // TODO: Create password hash and salt here from password
-            const params = {
-                username: args.username,
-                passwordHash: args.password,
-                passwordSalt: 'salt',
+            const userExistsWithUsernameResult = await neo4jSession.run(
+                QUERIES.GET_USER_BY_USERNAME,
+                args
+            )
+            const userExistsWithUsernameResultRecords =
+                userExistsWithUsernameResult.records
+            if (userExistsWithUsernameResultRecords.length > 0) {
+                throw new Error('user already exists with username')
             }
-            await neo4jSession.run(QUERIES.CREATE_USER, params)
+            const user = createUserModel(
+                args.email,
+                args.username,
+                bcrypt.hashSync(args.password)
+            )
+            await neo4jSession.run(QUERIES.CREATE_USER, user)
             console.log('user created')
         },
-
         async addWorkoutExercise(_, args) {
             const neo4jSession = neo4jDriver.session()
             await neo4jSession.run(QUERIES.CREATE_WORKOUT_EXERCISE, args)
