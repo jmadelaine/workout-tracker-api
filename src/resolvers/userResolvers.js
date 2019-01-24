@@ -1,15 +1,17 @@
+import { openSession, closeSession } from '../database/dbConnector'
 import { createJwt, createHash, compareHash } from '../auth'
+import { createId } from '../helpers'
 import { getOneRecord, runQuery } from '../database/helpers'
-import QUERIES from '../database/queries/users'
+import QUERIES from '../database/queries/user'
 
 export const signUp = async (dbDriver, email, username, password) => {
-    const s = dbDriver.session()
+    const s = openSession(dbDriver)
 
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
         email,
     })
     if (userWithEmail) {
-        s.close()
+        closeSession(s)
         throw new Error('Email already in use')
     }
 
@@ -21,32 +23,34 @@ export const signUp = async (dbDriver, email, username, password) => {
         }
     )
     if (userWithUsername) {
-        s.close()
+        closeSession(s)
         throw new Error('Username already in use')
     }
 
+    const id = createId()
     await runQuery(s, QUERIES.CREATE_USER, {
+        id,
         email,
         username,
         passwordHash: createHash(password),
     })
-    s.close()
+    closeSession(s)
 
-    return createJwt('1y', { username, email })
+    return createJwt('1y', { id, username })
 }
 
 export const logIn = async (dbDriver, email, password) => {
-    const s = dbDriver.session()
+    const s = openSession(dbDriver)
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
         email,
     })
-    s.close()
+    closeSession(s)
 
     if (userWithEmail) {
-        const { username, passwordHash } = userWithEmail
+        const { id, username, passwordHash } = userWithEmail
         const isValidPassword = compareHash(password, passwordHash)
         if (isValidPassword) {
-            return createJwt('1d', { username, email })
+            return createJwt('1d', { id, username })
         }
     }
     throw new Error('The email or password was incorrect')

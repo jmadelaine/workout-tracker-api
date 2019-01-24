@@ -8,6 +8,13 @@ import resolvers from './resolvers'
 dotenv.config()
 const schema = makeExecutableSchema({ typeDefs, resolvers })
 
+// TODO auth middleware
+
+// const auth = jwt({
+//     secret: process.env.JWT_SECRET,
+//     credentialsRequired: false
+//   })
+
 const server = new ApolloServer({
     context: {},
     schema: schema,

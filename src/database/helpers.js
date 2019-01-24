@@ -16,7 +16,7 @@ export const getAllRecords = async (session, query, args) => {
     if (!records) {
         return null
     }
-    if (!records.length < 1) {
+    if (records.length < 1) {
         return null
     }
     return result.records.map(r => {

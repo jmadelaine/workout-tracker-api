@@ -1,6 +1,6 @@
+import { dbDriver } from '../database/dbConnector'
 import { signUp, logIn } from './userResolvers'
-import { exercises } from './exerciseResolvers'
-import dbDriver from '../database/dbDriver'
+import { exercises, createWorkoutExercise } from './exerciseResolvers'
 
 const resolvers = {
     Query: {
@@ -15,11 +15,9 @@ const resolvers = {
         async logIn(_, { email, password }) {
             return await logIn(dbDriver, email, password)
         },
-        // async addWorkoutExercise(_, args) {
-        //     const neo4jSession = dbDriver.session()
-        //     await neo4jSession.run(QUERIES.CREATE_WORKOUT_EXERCISE, args)
-        //     neo4jSession.close()
-        // },
+        async createWorkoutExercise(_, { name }) {
+            return await createWorkoutExercise(dbDriver, name)
+        },
     },
 }
 

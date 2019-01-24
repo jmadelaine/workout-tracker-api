@@ -3,6 +3,8 @@ type User {
     username: String!
     email: String!
     passwordHash: String!
+    isLockedOut: Boolean!
+    isActive: Boolean!
     userExercises: [Exercise]
     friends: [User]
 }
@@ -33,7 +35,7 @@ type Query {
 type Mutation {
     signUp(email: String!, username: String!, password: String!): String!
     logIn(email: String!, password: String!): String!
-    addWorkoutExercise(
+    createWorkoutExercise(
         username: String!
         exerciseName: String!
         date: String!
