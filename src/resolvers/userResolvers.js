@@ -1,10 +1,25 @@
+import { logReq, obfuscateString } from '../logger'
 import { openSession, closeSession } from '../database/dbConnector'
 import { createJwt, createHash, compareHash } from '../auth'
 import { createId } from '../helpers'
 import { getOneRecord, runQuery } from '../database/helpers'
 import QUERIES from '../database/queries/user'
 
-export const signUp = async (dbDriver, email, username, password) => {
+// TODO: perhaps return just userId or even a boolean from db to reduce data transfer load
+export const userExists = async (dbDriver, id) => {
+    const s = openSession(dbDriver)
+    const user = await getOneRecord(s, QUERIES.GET_USER_BY_ID, {
+        id,
+    })
+    closeSession(s)
+    return user !== null
+}
+
+export const signUp = async (dbDriver, reqId, email, username, password) => {
+    logReq(
+        reqId,
+        `signup attempt, email:${obfuscateString(email)} username:${username}`
+    )
     const s = openSession(dbDriver)
 
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
@@ -12,7 +27,8 @@ export const signUp = async (dbDriver, email, username, password) => {
     })
     if (userWithEmail) {
         closeSession(s)
-        throw new Error('Email already in use')
+        logReq(reqId, `signup failed, email in use`)
+        return
     }
 
     const userWithUsername = await getOneRecord(
@@ -24,7 +40,8 @@ export const signUp = async (dbDriver, email, username, password) => {
     )
     if (userWithUsername) {
         closeSession(s)
-        throw new Error('Username already in use')
+        logReq(reqId, `signup failed, username in use`)
+        return
     }
 
     const id = createId()
@@ -36,10 +53,13 @@ export const signUp = async (dbDriver, email, username, password) => {
     })
     closeSession(s)
 
+    logReq(reqId, `signup successful`)
+
     return createJwt('1y', { id, username })
 }
 
-export const logIn = async (dbDriver, email, password) => {
+export const logIn = async (dbDriver, reqId, email, password) => {
+    logReq(reqId, `login attempt, email:${obfuscateString(email)}`)
     const s = openSession(dbDriver)
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
         email,
@@ -50,8 +70,9 @@ export const logIn = async (dbDriver, email, password) => {
         const { id, username, passwordHash } = userWithEmail
         const isValidPassword = compareHash(password, passwordHash)
         if (isValidPassword) {
+            logReq(reqId, `login successful`)
             return createJwt('1d', { id, username })
         }
     }
-    throw new Error('The email or password was incorrect')
+    logReq(reqId, 'Login failed, incorrect email or password')
 }

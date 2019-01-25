@@ -1,25 +1,38 @@
+import 'dotenv/config'
+import { log } from './logger'
 import { makeExecutableSchema } from 'graphql-tools'
 import { ApolloServer } from 'apollo-server'
-import dotenv from 'dotenv'
 
 import typeDefs from './typeDefs'
 import resolvers from './resolvers'
+import { getUserIdFromAuthHeader } from './auth'
+import { createId } from './helpers'
 
-dotenv.config()
+log.info('server waking...')
+
 const schema = makeExecutableSchema({ typeDefs, resolvers })
 
-// TODO auth middleware
-
-// const auth = jwt({
-//     secret: process.env.JWT_SECRET,
-//     credentialsRequired: false
-//   })
+const createRequestId = () => {
+    return {
+        reqId: createId(),
+    }
+}
 
 const server = new ApolloServer({
-    context: {},
+    context: ({ req }) => {
+        return {
+            ...createRequestId(),
+            ...getUserIdFromAuthHeader(req.headers.authorization),
+        }
+    },
+    formatError: error => {
+        log.error(error)
+        return new Error('Internal server error')
+        // What should we do with this error
+    },
     schema: schema,
 })
 
 server.listen(process.env.GRAPHQL_LISTEN_PORT, '0.0.0.0').then(({ url }) => {
-    console.log(`GraphQL API ready at ${url}`)
+    log.info(`server awake and listening at ${url}`)
 })

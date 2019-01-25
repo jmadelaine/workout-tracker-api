@@ -1,22 +1,48 @@
 import { dbDriver } from '../database/dbConnector'
-import { signUp, logIn } from './userResolvers'
+import { userExists, signUp, logIn } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
+
+const authenticateUser = async userId => {
+    if (userId == null) {
+        throw new Error('User not authenticated')
+    }
+
+    const exists = await userExists(dbDriver, userId)
+
+    if (!exists) {
+        throw new Error('User not authenticated')
+    }
+}
 
 const resolvers = {
     Query: {
-        async exercises(_, args) {
-            return await exercises(dbDriver)
+        async exercises(_, args, { reqId, userId }) {
+            await authenticateUser(userId)
+            return await exercises(dbDriver, reqId, userId)
         },
     },
     Mutation: {
-        async signUp(_, { email, username, password }) {
-            return await signUp(dbDriver, email, username, password)
+        async signUp(_, { email, username, password }, { reqId }) {
+            return await signUp(dbDriver, reqId, email, username, password)
         },
-        async logIn(_, { email, password }) {
-            return await logIn(dbDriver, email, password)
+        async logIn(_, { email, password }, { reqId }) {
+            return await logIn(dbDriver, reqId, email, password)
         },
-        async createWorkoutExercise(_, { name }) {
-            return await createWorkoutExercise(dbDriver, name)
+        async createWorkoutExercise(
+            _,
+            { date, exerciseName, workSetsReps, workSetsWeightsInKg },
+            { reqId, userId }
+        ) {
+            await authenticateUser(userId)
+            return await createWorkoutExercise(
+                dbDriver,
+                reqId,
+                userId,
+                date,
+                exerciseName,
+                workSetsReps,
+                workSetsWeightsInKg
+            )
         },
     },
 }

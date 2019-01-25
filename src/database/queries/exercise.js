@@ -6,7 +6,7 @@ const QUERIES = {
         'WITH $username AS username, $friendUsername AS friendUsername MATCH (u:User)-[:IS_FRIEND]-(f:User) WHERE u.username = username AND f.username = friendUsername WITH f MATCH (f)-[:HAS_EXERCISE]->(ue:UserExercise) RETURN ue',
     // Also creates new Exercise and new UserExercise if they don't exist
     CREATE_WORKOUT_EXERCISE:
-        'WITH $userId AS userId, $exerciseName AS exerciseName, $date AS date, $workSetsReps AS workSetsReps, $workSetsWeightsInKg AS workSetsWeightsInKg MATCH (u:User) WHERE u.Id = userId MERGE (e:Exercise { name: exerciseName }) WITH e, u, exerciseName, date, workSetsReps, workSetsWeightsInKg MERGE (e)<-[:REPRESENTS]-(ue:UserExercise { name: exerciseName })<-[:HAS_EXERCISE]-(u) WITH ue, date, workSetsReps, workSetsWeightsInKg CREATE (we:WorkoutExercise{ date: date, workSetsReps: workSetsReps, workSetsWeightsInKg: workSetsWeightsInKg })-[:IMPLEMENTS]->(ue)',
+        'WITH $userId AS uId, $date AS d, $exerciseName AS eN, $workSetsReps AS sR, $workSetsWeightsInKg AS sW MATCH (u:User) WHERE u.Id = uId MERGE (e:Exercise { name: eN }) WITH e, u, eN, d, sR, sW MERGE (e)<-[:REPRESENTS]-(ue:UserExercise { name: eN })<-[:HAS_EXERCISE]-(u) WITH ue, d, sR, sW CREATE (we:WorkoutExercise{ date: d, workSetsReps: sR, workSetsWeightsInKg: sW })-[:IMPLEMENTS]->(ue)',
 }
 
 export default QUERIES
