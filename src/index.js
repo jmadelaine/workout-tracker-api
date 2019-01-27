@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { log } from './logger'
 import express from 'express'
 import { ApolloServer } from 'apollo-server-express'
+import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import { requestIdMiddleware, authMiddleware } from './middleware'
 
@@ -19,7 +20,7 @@ const formatError = err => {
 const port = process.env.GRAPHQL_LISTEN_PORT
 
 const app = express()
-// app.use(cors({ origin: `http://localhost:${port}`, credentials: true }))
+app.use(cors({ credentials: true, origin: `http://localhost:4000` }))
 app.use(cookieParser())
 app.use(requestIdMiddleware)
 app.use(authMiddleware)
@@ -32,7 +33,7 @@ const server = new ApolloServer({
         return ctx
     },
 })
-server.applyMiddleware({ app })
+server.applyMiddleware({ app, path: '/graphql', cors: false })
 
 app.listen({ port }, () => {
     log.info(`server awake and listening at http://localhost:${port}`)

@@ -1,6 +1,7 @@
 import { dbDriver } from '../database/dbConnector'
-import { userExists, signUp, logIn } from './userResolvers'
+import { userExists, signUp, signIn } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
+import { AuthenticationError } from 'apollo-server'
 
 const isAuthenticated = async ({ userId }) => {
     if (userId != null) {
@@ -9,7 +10,7 @@ const isAuthenticated = async ({ userId }) => {
             return
         }
     }
-    throw new Error('user not authenticated')
+    throw new AuthenticationError('user not authenticated')
 }
 
 const resolvers = {
@@ -23,8 +24,8 @@ const resolvers = {
         async signUp(_, args, ctx) {
             return await signUp(dbDriver, args, ctx)
         },
-        async logIn(_, args, ctx) {
-            return await logIn(dbDriver, args, ctx)
+        async signIn(_, args, ctx) {
+            return await signIn(dbDriver, args, ctx)
         },
         async createWorkoutExercise(_, args, ctx) {
             await isAuthenticated(ctx)

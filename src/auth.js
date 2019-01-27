@@ -9,7 +9,11 @@ export const createToken = (payload, expiresIn) => {
 }
 
 export const addTokenToResponse = (res, token) => {
-    res.cookie('authToken', token, { maxAge: 604800000, httpOnly: true })
+    res.cookie('authToken', token, {
+        maxAge: 604800000,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+    })
 }
 
 export const getUserIdFromToken = token => {

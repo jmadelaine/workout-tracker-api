@@ -25,7 +25,7 @@ export const signUp = async (dbDriver, { email, username, password }, { res, req
     if (userWithEmail) {
         closeSession(s)
         logReq(reqId, `signup failed | reason: email in use`)
-        return
+        return false
     }
 
     const userWithUsername = await getOneRecord(s, QUERIES.GET_USER_BY_USERNAME, {
@@ -34,7 +34,7 @@ export const signUp = async (dbDriver, { email, username, password }, { res, req
     if (userWithUsername) {
         closeSession(s)
         logReq(reqId, `signup failed | reason: username in use`)
-        return
+        return false
     }
 
     const id = createId()
@@ -49,9 +49,10 @@ export const signUp = async (dbDriver, { email, username, password }, { res, req
     logReq(reqId, `signup successful | userId:'${id}'`)
     const token = createToken({ id, username }, '1d')
     addTokenToResponse(res, token)
+    return true
 }
 
-export const logIn = async (dbDriver, { email, password }, { res, reqId }) => {
+export const signIn = async (dbDriver, { email, password }, { res, reqId }) => {
     logReq(reqId, `login attempt | email:'${obfuscateString(email)}'`)
     const s = openSession(dbDriver)
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
@@ -66,8 +67,9 @@ export const logIn = async (dbDriver, { email, password }, { res, reqId }) => {
             logReq(reqId, `login successful | userId:'${id}'`)
             const token = createToken({ id, username }, '1d')
             addTokenToResponse(res, token)
-            return
+            return true
         }
     }
     logReq(reqId, 'login failed | reason: incorrect email or password')
+    return false
 }
