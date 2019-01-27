@@ -1,38 +1,40 @@
 import 'dotenv/config'
 import { log } from './logger'
-import { makeExecutableSchema } from 'graphql-tools'
-import { ApolloServer } from 'apollo-server'
+import express from 'express'
+import { ApolloServer } from 'apollo-server-express'
+import cookieParser from 'cookie-parser'
+import { requestIdMiddleware, authMiddleware } from './middleware'
 
 import typeDefs from './typeDefs'
 import resolvers from './resolvers'
-import { getUserIdFromAuthHeader } from './auth'
-import { createId } from './helpers'
 
 log.info('server waking...')
 
-const schema = makeExecutableSchema({ typeDefs, resolvers })
-
-const createRequestId = () => {
-    return {
-        reqId: createId(),
-    }
+const formatError = err => {
+    log.info(err.message)
+    delete err.extensions
+    return err
 }
 
-const server = new ApolloServer({
-    context: ({ req }) => {
-        return {
-            ...createRequestId(),
-            ...getUserIdFromAuthHeader(req.headers.authorization),
-        }
-    },
-    formatError: error => {
-        log.error(error)
-        return new Error('Internal server error')
-        // What should we do with this error
-    },
-    schema: schema,
-})
+const port = process.env.GRAPHQL_LISTEN_PORT
 
-server.listen(process.env.GRAPHQL_LISTEN_PORT, '0.0.0.0').then(({ url }) => {
-    log.info(`server awake and listening at ${url}`)
+const app = express()
+// app.use(cors({ origin: `http://localhost:${port}`, credentials: true }))
+app.use(cookieParser())
+app.use(requestIdMiddleware)
+app.use(authMiddleware)
+
+const server = new ApolloServer({
+    typeDefs,
+    resolvers,
+    formatError,
+    context: ctx => {
+        return ctx
+    },
+})
+server.applyMiddleware({ app })
+
+app.listen({ port }, () => {
+    log.info(`server awake and listening at http://localhost:${port}`)
+    console.log(`server awake and listening at http://localhost:${port}`)
 })

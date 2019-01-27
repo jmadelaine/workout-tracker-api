@@ -23,21 +23,17 @@ export const log = bunyan.createLogger({
     ],
 })
 
-log.fields = {
-    time: null,
-    v: null,
-    level: null,
-    reqId: null,
-    msg: null,
-    err: null,
-}
-
-export const logReq = (reqId, msg) => {
+export const logReq = (reqId, msg, isError = false) => {
     const logReq = log.child(
         {
             reqId,
         },
         true
     )
-    logReq.info(msg)
+
+    if (isError) {
+        logReq.error(msg, 'woops')
+    } else {
+        logReq.info(msg)
+    }
 }

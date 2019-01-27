@@ -2,47 +2,33 @@ import { dbDriver } from '../database/dbConnector'
 import { userExists, signUp, logIn } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
 
-const authenticateUser = async userId => {
-    if (userId == null) {
-        throw new Error('User not authenticated')
+const isAuthenticated = async ({ userId }) => {
+    if (userId != null) {
+        const exists = await userExists(dbDriver, userId)
+        if (exists) {
+            return
+        }
     }
-
-    const exists = await userExists(dbDriver, userId)
-
-    if (!exists) {
-        throw new Error('User not authenticated')
-    }
+    throw new Error('user not authenticated')
 }
 
 const resolvers = {
     Query: {
-        async exercises(_, args, { reqId, userId }) {
-            await authenticateUser(userId)
-            return await exercises(dbDriver, reqId, userId)
+        async exercises(_, __, ctx) {
+            await isAuthenticated(ctx)
+            return await exercises(dbDriver)
         },
     },
     Mutation: {
-        async signUp(_, { email, username, password }, { reqId }) {
-            return await signUp(dbDriver, reqId, email, username, password)
+        async signUp(_, args, ctx) {
+            return await signUp(dbDriver, args, ctx)
         },
-        async logIn(_, { email, password }, { reqId }) {
-            return await logIn(dbDriver, reqId, email, password)
+        async logIn(_, args, ctx) {
+            return await logIn(dbDriver, args, ctx)
         },
-        async createWorkoutExercise(
-            _,
-            { date, exerciseName, workSetsReps, workSetsWeightsInKg },
-            { reqId, userId }
-        ) {
-            await authenticateUser(userId)
-            return await createWorkoutExercise(
-                dbDriver,
-                reqId,
-                userId,
-                date,
-                exerciseName,
-                workSetsReps,
-                workSetsWeightsInKg
-            )
+        async createWorkoutExercise(_, args, ctx) {
+            await isAuthenticated(ctx)
+            return await createWorkoutExercise(dbDriver, args, ctx)
         },
     },
 }

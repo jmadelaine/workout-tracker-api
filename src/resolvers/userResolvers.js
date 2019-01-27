@@ -1,6 +1,6 @@
 import { logReq, obfuscateString } from '../logger'
 import { openSession, closeSession } from '../database/dbConnector'
-import { createJwt, createHash, compareHash } from '../auth'
+import { createHash, compareHash, createToken, addTokenToResponse } from '../auth'
 import { createId } from '../helpers'
 import { getOneRecord, runQuery } from '../database/helpers'
 import QUERIES from '../database/queries/user'
@@ -15,11 +15,8 @@ export const userExists = async (dbDriver, id) => {
     return user !== null
 }
 
-export const signUp = async (dbDriver, reqId, email, username, password) => {
-    logReq(
-        reqId,
-        `signup attempt, email:${obfuscateString(email)} username:${username}`
-    )
+export const signUp = async (dbDriver, { email, username, password }, { res, reqId }) => {
+    logReq(reqId, `signup attempt | email:'${obfuscateString(email)}', username:'${username}'`)
     const s = openSession(dbDriver)
 
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
@@ -27,20 +24,16 @@ export const signUp = async (dbDriver, reqId, email, username, password) => {
     })
     if (userWithEmail) {
         closeSession(s)
-        logReq(reqId, `signup failed, email in use`)
+        logReq(reqId, `signup failed | reason: email in use`)
         return
     }
 
-    const userWithUsername = await getOneRecord(
-        s,
-        QUERIES.GET_USER_BY_USERNAME,
-        {
-            username,
-        }
-    )
+    const userWithUsername = await getOneRecord(s, QUERIES.GET_USER_BY_USERNAME, {
+        username,
+    })
     if (userWithUsername) {
         closeSession(s)
-        logReq(reqId, `signup failed, username in use`)
+        logReq(reqId, `signup failed | reason: username in use`)
         return
     }
 
@@ -53,13 +46,13 @@ export const signUp = async (dbDriver, reqId, email, username, password) => {
     })
     closeSession(s)
 
-    logReq(reqId, `signup successful`)
-
-    return createJwt('1y', { id, username })
+    logReq(reqId, `signup successful | userId:'${id}'`)
+    const token = createToken({ id, username }, '1d')
+    addTokenToResponse(res, token)
 }
 
-export const logIn = async (dbDriver, reqId, email, password) => {
-    logReq(reqId, `login attempt, email:${obfuscateString(email)}`)
+export const logIn = async (dbDriver, { email, password }, { res, reqId }) => {
+    logReq(reqId, `login attempt | email:'${obfuscateString(email)}'`)
     const s = openSession(dbDriver)
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
         email,
@@ -70,9 +63,11 @@ export const logIn = async (dbDriver, reqId, email, password) => {
         const { id, username, passwordHash } = userWithEmail
         const isValidPassword = compareHash(password, passwordHash)
         if (isValidPassword) {
-            logReq(reqId, `login successful`)
-            return createJwt('1d', { id, username })
+            logReq(reqId, `login successful | userId:'${id}'`)
+            const token = createToken({ id, username }, '1d')
+            addTokenToResponse(res, token)
+            return
         }
     }
-    logReq(reqId, 'Login failed, incorrect email or password')
+    logReq(reqId, 'login failed | reason: incorrect email or password')
 }

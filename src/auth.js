@@ -1,35 +1,27 @@
 import bcrypt from 'bcrypt-nodejs'
 import jsonWebToken from 'jsonwebtoken'
 
-export const createJwt = (expiresIn, payload) => {
+export const createToken = (payload, expiresIn) => {
     return jsonWebToken.sign(payload, process.env.JWT_PRIVATE, {
-        expiresIn: '12h',
+        expiresIn,
         algorithm: 'RS256',
     })
 }
 
-export const getUserIdFromAuthHeader = authHeader => {
-    if (authHeader == null) {
-        return {}
+export const addTokenToResponse = (res, token) => {
+    res.cookie('authToken', token, { maxAge: 604800000, httpOnly: true })
+}
+
+export const getUserIdFromToken = token => {
+    if (token == null) {
+        return null
     }
 
-    const tkn = authHeader.slice(7, authHeader.length)
-    const decoded = jsonWebToken.verify(
-        tkn,
-        process.env.JWT_PUBLIC,
-        {
-            algorithms: ['RS256'],
-        }
-        // (err, decoded) => {
-        //     if (err) {
-        //         throw new Error('Invalid token')
-        //     }
-        //     console.log(decoded)
-        // }
-    )
+    const decoded = jsonWebToken.verify(token, process.env.JWT_PUBLIC, {
+        algorithms: ['RS256'],
+    })
 
-    const userId = decoded.id
-    return { userId }
+    return decoded.id
 }
 
 export const createHash = str => {
