@@ -4,6 +4,7 @@ import { createHash, compareHash, createToken, addTokenToResponse } from '../aut
 import { createId } from '../helpers'
 import { getOneRecord, runQuery } from '../database/helpers'
 import QUERIES from '../database/queries/user'
+import { UserInputError } from 'apollo-server'
 
 // TODO: perhaps return just userId or even a boolean from db to reduce data transfer load
 export const userExists = async (dbDriver, id) => {
@@ -25,7 +26,7 @@ export const signUp = async (dbDriver, { email, username, password }, { res, req
     if (userWithEmail) {
         closeSession(s)
         logReq(reqId, `signup failed | reason: email in use`)
-        return false
+        throw new UserInputError('email address is taken')
     }
 
     const userWithUsername = await getOneRecord(s, QUERIES.GET_USER_BY_USERNAME, {
@@ -34,7 +35,7 @@ export const signUp = async (dbDriver, { email, username, password }, { res, req
     if (userWithUsername) {
         closeSession(s)
         logReq(reqId, `signup failed | reason: username in use`)
-        return false
+        throw new UserInputError('username is taken')
     }
 
     const id = createId()

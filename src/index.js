@@ -17,6 +17,10 @@ const formatError = err => {
     return err
 }
 
+// TODO:
+// as JS can be disabled on the client, we should implement an input validator
+// on the server to validate emails, passwords, etc...
+
 const port = process.env.GRAPHQL_LISTEN_PORT
 
 const app = express()
