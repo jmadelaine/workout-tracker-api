@@ -4,6 +4,7 @@ type User {
     email: String!
     passwordHash: String!
     isLockedOut: Boolean!
+    failedConsecutiveSignInAttempts: Int!
     isActive: Boolean!
     userExercises: [Exercise]
     friends: [User]
@@ -28,10 +29,10 @@ type WorkoutExercise {
 }
 
 type Query {
+    isUserAuthenticated: Boolean!
     exercises: [Exercise]
 }
 
-# These are any actions that occur in the app where a database write action is needed
 type Mutation {
     signUp(email: String!, username: String!, password: String!): Boolean!
     signIn(email: String!, password: String!): Boolean!
