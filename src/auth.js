@@ -16,16 +16,39 @@ export const addAuthTokenToResponse = (res, token, maxAge) => {
     })
 }
 
-export const getUserIdFromToken = token => {
+export const decodeAuthToken = token => {
     if (token == null) {
         return null
     }
 
-    const decoded = jsonWebToken.verify(token, process.env.AUTH_TOKEN_PUBLIC_KEY, {
+    return jsonWebToken.verify(token, process.env.AUTH_TOKEN_PUBLIC_KEY, {
         algorithms: ['RS256'],
     })
+}
 
-    return decoded.id
+export const createPasswordResetToken = (payload, expiresIn) => {
+    return jsonWebToken.sign(
+        payload,
+        process.env.PASSWORD_RESET_TOKEN_PRIVATE_KEY,
+        {
+            expiresIn: expiresIn || process.env.PASSWORD_RESET_TOKEN_EXPIRY,
+            algorithm: 'RS256',
+        }
+    )
+}
+
+export const decodePasswordResetToken = token => {
+    if (token == null) {
+        return null
+    }
+
+    return jsonWebToken.verify(
+        token,
+        process.env.PASSWORD_RESET_TOKEN_PUBLIC_KEY,
+        {
+            algorithms: ['RS256'],
+        }
+    )
 }
 
 export const createHash = str => {

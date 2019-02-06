@@ -10,6 +10,7 @@ import typeDefs from './typeDefs'
 import resolvers from './resolvers'
 
 log.info('server waking...')
+log.info('log environment here')
 
 const formatError = err => {
     log.info(err.message)

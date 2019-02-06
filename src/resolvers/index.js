@@ -1,5 +1,11 @@
 import { dbDriver } from '../database/dbConnector'
-import { isUserAuthenticated, signUp, signIn } from './userResolvers'
+import {
+    isUserAuthenticated,
+    signUp,
+    signIn,
+    sendForgotPasswordEmail,
+    isPasswordResetTokenValid,
+} from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server'
 
@@ -18,6 +24,9 @@ const resolvers = {
         async isUserAuthenticated(_, __, ctx) {
             return await isUserAuthenticated(dbDriver, ctx)
         },
+        async isPasswordResetTokenValid(_, args, ctx) {
+            return await isPasswordResetTokenValid(dbDriver, args, ctx)
+        },
     },
     Mutation: {
         async signUp(_, args, ctx) {
@@ -25,6 +34,9 @@ const resolvers = {
         },
         async signIn(_, args, ctx) {
             return await signIn(dbDriver, args, ctx)
+        },
+        async sendForgotPasswordEmail(_, args, ctx) {
+            return await sendForgotPasswordEmail(dbDriver, args, ctx)
         },
         async createWorkoutExercise(_, args, ctx) {
             await authRequired(ctx)

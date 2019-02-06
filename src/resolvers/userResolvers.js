@@ -5,6 +5,8 @@ import {
     compareHash,
     createAuthToken,
     addAuthTokenToResponse,
+    createPasswordResetToken,
+    decodePasswordResetToken,
 } from '../auth'
 import { createId } from '../helpers'
 import { getOneRecord, runQuery } from '../database/helpers'
@@ -15,6 +17,7 @@ import { UserInputError } from 'apollo-server'
 export const userExists = async (dbDriver, id) => {
     const s = openSession(dbDriver)
     const user = await getOneRecord(s, QUERIES.GET_USER_BY_ID, { id })
+    // TODO: check if user email is verified
     closeSession(s)
     return user !== null
 }
@@ -165,4 +168,83 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     const token = createAuthToken({ id })
     addAuthTokenToResponse(res, token)
     return true
+}
+
+export const sendForgotPasswordEmail = async (dbDriver, { email }) => {
+    logReq(
+        reqId,
+        `forgot password email requested | email:'${obfuscateString(email)}'`
+    )
+
+    const s = openSession(dbDriver)
+    const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
+        email,
+    })
+
+    if (userWithEmail == null) {
+        closeSession(s)
+        logReq(
+            reqId,
+            'forgot password email request failed | reason: no user with email'
+        )
+        return true
+    }
+
+    const passwordResetToken = createPasswordResetToken({ email })
+    const passwordResetHash = createHash(passwordResetToken)
+
+    runQuery(s, QUERIES.SET_USER_PASSWORD_RESET_HASH, { passwordResetHash })
+    closeSession(s)
+
+    // send email to user containing passwordResetToken
+    console.log(
+        `http://localhost:4000/resetPassword?resetToken=${passwordResetToken}`
+    )
+    return true
+}
+
+export const isPasswordResetTokenValid = async (
+    dbDriver,
+    { passwordResetToken },
+    { req }
+) => {
+    const { reqId } = req
+    logReq(reqId, `validating password reset token'`)
+
+    let email = null
+    try {
+        const decoded = decodePasswordResetToken(passwordResetToken)
+        email = decoded.email
+    } catch (err) {
+        logReq(req.reqId, `invalid password reset token: ${err}`)
+    }
+
+    if (email == null) {
+        return false
+    }
+
+    const s = openSession(dbDriver)
+    const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
+        email,
+    })
+
+    if (userWithEmail == null) {
+        closeSession(s)
+        logReq(
+            reqId,
+            'validating password reset token failed | reason: no user with email'
+        )
+        return false
+    }
+
+    return true
+}
+
+export const resetPassword = async (
+    dbDriver,
+    { password },
+    { req, passwordResetToken }
+) => {
+    const { reqId } = req
+    logReq(reqId, `reset password request'`)
 }

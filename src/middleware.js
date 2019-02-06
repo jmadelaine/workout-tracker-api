@@ -1,6 +1,6 @@
 import { logReq } from './logger'
 import { createId } from './helpers'
-import { getUserIdFromToken } from './auth'
+import { decodeAuthToken } from './auth'
 
 export const requestIdMiddleware = (req, _, next) => {
     const reqId = createId()
@@ -16,7 +16,7 @@ export const authMiddleware = (req, _, next) => {
     }
 
     try {
-        req.userId = getUserIdFromToken(token)
+        req.userId = decodeAuthToken(token).id
     } catch (err) {
         logReq(req.reqId, `invalid auth token: ${err}`)
     }

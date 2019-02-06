@@ -6,6 +6,7 @@ type User {
     isEmailVerified: Boolean!
     isLockedOut: Boolean!
     failedConsecutiveSignInAttempts: Int!
+    passwordResetHash: String!
     isActive: Boolean!
     userExercises: [Exercise]
     friends: [User]
@@ -30,6 +31,7 @@ type WorkoutExercise {
 }
 
 type Query {
+    isPasswordResetTokenValid(passwordResetToken: String!): Boolean!
     isUserAuthenticated: Boolean!
     exercises: [Exercise]
 }
@@ -37,6 +39,7 @@ type Query {
 type Mutation {
     signUp(email: String!, username: String!, password: String!): Boolean!
     signIn(email: String!, password: String!): Boolean!
+    sendForgotPasswordEmail(email: String!): Boolean!
     createWorkoutExercise(
         username: String!
         exerciseName: String!

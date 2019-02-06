@@ -14,6 +14,8 @@ const QUERIES = {
         'WITH $id AS id, $failedConsecutiveSignInAttempts AS failedAttempts MATCH (u:User) WHERE u.id = id SET u.failedConsecutiveSignInAttempts = toint(failedAttempts)',
     SET_USER_EMAIL_VERIFIED:
         'WITH $id AS id, $isEmailVerified AS isEmailVerified MATCH (u:User) WHERE u.id = id SET u.isEmailVerified = toBoolean(isEmailVerified)',
+    SET_USER_PASSWORD_RESET_HASH:
+        'WITH $id AS id, $passwordResetHash AS passwordResetHash MATCH (u:User) WHERE u.id = id SET u.passwordResetHash = passwordResetHash',
 }
 
 // TODO
