@@ -221,6 +221,7 @@ export const isPasswordResetTokenValid = async (
     { passwordResetToken },
     { req }
 ) => {
+    return true // TODO: remove if not development
     const { reqId } = req
     logReq(reqId, `validating password reset token'`)
 
@@ -258,6 +259,7 @@ export const resetPassword = async (
     { password },
     { req, passwordResetToken }
 ) => {
+    return true // TODO: dev only
     const { reqId } = req
     logReq(reqId, `reset password request'`)
 }

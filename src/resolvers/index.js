@@ -6,6 +6,7 @@ import {
     sendForgotPasswordEmail,
     sendEmailVerificationEmail,
     isPasswordResetTokenValid,
+    resetPassword,
 } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server'
@@ -35,6 +36,9 @@ const resolvers = {
         },
         async signIn(_, args, ctx) {
             return await signIn(dbDriver, args, ctx)
+        },
+        async resetPassword(_, args, ctx) {
+            return await resetPassword(dbDriver, args, ctx)
         },
         async sendForgotPasswordEmail(_, args, ctx) {
             return await sendForgotPasswordEmail(dbDriver, args, ctx)
