@@ -4,6 +4,7 @@ import {
     signUp,
     signIn,
     sendForgotPasswordEmail,
+    sendEmailVerificationEmail,
     isPasswordResetTokenValid,
 } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
@@ -37,6 +38,9 @@ const resolvers = {
         },
         async sendForgotPasswordEmail(_, args, ctx) {
             return await sendForgotPasswordEmail(dbDriver, args, ctx)
+        },
+        async sendEmailVerificationEmail(_, args, ctx) {
+            return await sendEmailVerificationEmail(dbDriver, args, ctx)
         },
         async createWorkoutExercise(_, args, ctx) {
             await authRequired(ctx)

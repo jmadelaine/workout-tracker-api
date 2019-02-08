@@ -40,6 +40,7 @@ type Mutation {
     signUp(email: String!, username: String!, password: String!): Boolean!
     signIn(email: String!, password: String!): Boolean!
     sendForgotPasswordEmail(email: String!): Boolean!
+    sendEmailVerificationEmail(email: String!): Boolean!
     createWorkoutExercise(
         username: String!
         exerciseName: String!

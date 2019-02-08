@@ -84,6 +84,19 @@ export const signUp = async (
     return true
 }
 
+export const sendEmailVerificationEmail = async (
+    dbDriver,
+    { email },
+    { req }
+) => {
+    const { reqId } = req
+
+    // TODO: check if user with email exists
+    // if exists, send email verification email
+
+    return true
+}
+
 export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     const { reqId } = req
     logReq(reqId, `sign in attempt | email:'${obfuscateString(email)}'`)
