@@ -9,7 +9,7 @@ import {
     resetPassword,
 } from './userResolvers'
 import { exercises, createWorkoutExercise } from './exerciseResolvers'
-import { AuthenticationError } from 'apollo-server'
+import { AuthenticationError } from 'apollo-server-express'
 
 const authRequired = async ({ userId }) => {
     if (!(await isUserAuthenticated(dbDriver, ctx))) {

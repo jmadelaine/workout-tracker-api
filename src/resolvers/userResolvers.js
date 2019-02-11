@@ -9,9 +9,10 @@ import {
     decodePasswordResetToken,
 } from '../auth'
 import { createId } from '../helpers'
+import * as emailManager from '../email/emailManager'
 import { getOneRecord, runQuery } from '../database/helpers'
 import QUERIES from '../database/queries/user'
-import { UserInputError } from 'apollo-server'
+import { UserInputError } from 'apollo-server-express'
 
 // TODO: perhaps return just userId or even a boolean from db to reduce data transfer load
 export const userExists = async (dbDriver, id) => {
@@ -79,6 +80,11 @@ export const signUp = async (
     closeSession(s)
 
     logReq(reqId, `sign up successful | userId:'${id}'`)
+
+    // TODO: uncomment for prod
+    // await emailManager.sendEmailVerificationEmail(email)
+    logReq(reqId, `email verification sent to ${email}`)
+
     const token = createAuthToken({ id })
     addAuthTokenToResponse(res, token)
     return true
@@ -114,6 +120,7 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     const {
         id,
         passwordHash,
+        isEmailVerified,
         isLockedOut,
         failedConsecutiveSignInAttempts,
         isActive,
@@ -121,6 +128,13 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     const numericFailedConsecutiveSignInAttempt = parseInt(
         failedConsecutiveSignInAttempts
     )
+
+    if (!isEmailVerified) {
+        closeSession(s)
+        logReq(reqId, 'sign in failed | reason: email not verified')
+        throw new UserInputError('email not verified')
+    }
+
     if (!isActive) {
         closeSession(s)
         logReq(reqId, 'sign in failed | reason: user is deactivated')
