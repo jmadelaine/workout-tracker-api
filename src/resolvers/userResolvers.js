@@ -129,24 +129,6 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
         failedConsecutiveSignInAttempts
     )
 
-    if (!isEmailVerified) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: email not verified')
-        throw new UserInputError('email not verified')
-    }
-
-    if (!isActive) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: user is deactivated')
-        throw new UserInputError('user is deactivated')
-    }
-
-    if (isLockedOut) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: user is locked out')
-        throw new UserInputError('user is locked out')
-    }
-
     const isValidPassword = compareHash(password, passwordHash)
     if (!isValidPassword) {
         logReq(reqId, 'sign in failed | reason: incorrect password')
@@ -175,10 +157,29 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
             QUERIES.SET_USER_FAILED_CONSECUTIVE_SIGN_IN_ATTEMPTS,
             { id, failedConsecutiveSignInAttempts: failedAttempts.toString() }
         )
+
         closeSession(s)
 
         // TODO: we could send remaining attempts back to client
         throw new UserInputError(errMsg)
+    }
+
+    if (!isEmailVerified) {
+        closeSession(s)
+        logReq(reqId, 'sign in failed | reason: email not verified')
+        throw new UserInputError('email not verified')
+    }
+
+    if (!isActive) {
+        closeSession(s)
+        logReq(reqId, 'sign in failed | reason: user is deactivated')
+        throw new UserInputError('user is deactivated')
+    }
+
+    if (isLockedOut) {
+        closeSession(s)
+        logReq(reqId, 'sign in failed | reason: user is locked out')
+        throw new UserInputError('user is locked out')
     }
 
     if (numericFailedConsecutiveSignInAttempt > 0) {
@@ -188,6 +189,7 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
             { id, failedConsecutiveSignInAttempts: '0' }
         )
     }
+
     await runQuery(s, QUERIES.SET_USER_LAST_SIGN_IN, { id })
 
     closeSession(s)

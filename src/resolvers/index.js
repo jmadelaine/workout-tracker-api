@@ -8,7 +8,11 @@ import {
     isPasswordResetTokenValid,
     resetPassword,
 } from './userResolvers'
-import { exercises, createWorkoutExercise } from './exerciseResolvers'
+import {
+    exercises,
+    createWorkoutExercise,
+    workoutExercises,
+} from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server-express'
 
 const authRequired = async ({ userId }) => {
@@ -19,15 +23,19 @@ const authRequired = async ({ userId }) => {
 
 const resolvers = {
     Query: {
-        async exercises(_, __, ctx) {
-            await authRequired(ctx)
-            return await exercises(dbDriver)
-        },
         async isUserAuthenticated(_, __, ctx) {
             return await isUserAuthenticated(dbDriver, ctx)
         },
         async isPasswordResetTokenValid(_, args, ctx) {
             return await isPasswordResetTokenValid(dbDriver, args, ctx)
+        },
+        async exercises(_, __, ctx) {
+            await authRequired(ctx)
+            return await exercises(dbDriver)
+        },
+        async workoutExercises(_, args, ctx) {
+            await authRequired(ctx)
+            return await workoutExercises(dbDriver, args, ctx)
         },
     },
     Mutation: {

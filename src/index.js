@@ -30,6 +30,11 @@ app.use(cookieParser())
 app.use(requestIdMiddleware)
 app.use(authMiddleware)
 
+// simulate latency in development
+app.use(function(req, res, next) {
+    setTimeout(next, 1000)
+})
+
 const server = new ApolloServer({
     typeDefs,
     resolvers,

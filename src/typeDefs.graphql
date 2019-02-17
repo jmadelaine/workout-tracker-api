@@ -15,25 +15,25 @@ type User {
 type Exercise {
     id: ID!
     name: String!
-    userExercises: [UserExercise]
-}
-
-type UserExercise {
-    id: ID!
-    name: String!
-    user: User!
-    workoutExercises: [WorkoutExercise]
+    userExercises: [WorkoutExercise]
 }
 
 type WorkoutExercise {
     id: ID!
-    userExercise: UserExercise!
+    name: String!
+    workSets: [WorkSet]!
+}
+
+type WorkSet {
+    reps: Int!
+    weight: Int!
 }
 
 type Query {
     isPasswordResetTokenValid(passwordResetToken: String!): Boolean!
     isUserAuthenticated: Boolean!
-    exercises: [Exercise]
+    exercises: [Exercise]!
+    workoutExercises(date: String!): [WorkoutExercise]!
 }
 
 type Mutation {
