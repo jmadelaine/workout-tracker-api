@@ -200,7 +200,8 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     return true
 }
 
-export const sendForgotPasswordEmail = async (dbDriver, { email }) => {
+export const sendForgotPasswordEmail = async (dbDriver, { email }, { req }) => {
+    const { reqId } = req
     logReq(
         reqId,
         `forgot password email requested | email:'${obfuscateString(email)}'`

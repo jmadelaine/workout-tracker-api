@@ -13,8 +13,9 @@ export const exercises = async (dbDriver, { reqId }) => {
 export const createWorkoutExercise = async (
     dbDriver,
     { date, exerciseName, workSetsReps, workSetsWeightsInKg },
-    { reqId, userId }
+    { req }
 ) => {
+    const { reqId, userId } = req
     const s = openSession(dbDriver)
 
     logReq(
@@ -37,8 +38,9 @@ export const createWorkoutExercise = async (
 export const workoutExercises = async (
     dbDriver,
     { date },
-    { reqId, userId }
+    { req }
 ) => {
+    const { reqId, userId } = req
     logReq(
         reqId,
         `getting workout exercises | userId: ${userId}, date: ${date}`

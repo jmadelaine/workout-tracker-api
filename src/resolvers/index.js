@@ -15,7 +15,7 @@ import {
 } from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server-express'
 
-const authRequired = async ({ userId }) => {
+const authRequired = async (ctx) => {
     if (!(await isUserAuthenticated(dbDriver, ctx))) {
         throw new AuthenticationError('user not authenticated')
     }
