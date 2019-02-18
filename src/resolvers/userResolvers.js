@@ -1,5 +1,5 @@
 import { logReq, obfuscateString } from '../logger'
-import { openSession, closeSession, dbParseInt } from '../database/dbConnector'
+import { openSession, closeSession } from '../database/dbConnector'
 import {
     createHash,
     compareHash,
@@ -24,7 +24,8 @@ export const userExists = async (dbDriver, id) => {
 }
 
 // TODO: should we refresh cookie too?
-export const isUserAuthenticated = async (dbDriver, { userId }) => {
+export const isUserAuthenticated = async (dbDriver, { req }) => {
+    const { userId } = req
     if (userId != null) {
         return await userExists(dbDriver, userId)
     }
