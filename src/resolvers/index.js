@@ -7,6 +7,7 @@ import {
     sendEmailVerificationEmail,
     isPasswordResetTokenValid,
     resetPassword,
+    signOut,
 } from './userResolvers'
 import {
     exercises,
@@ -15,7 +16,7 @@ import {
 } from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server-express'
 
-const authRequired = async (ctx) => {
+const authRequired = async ctx => {
     if (!(await isUserAuthenticated(dbDriver, ctx))) {
         throw new AuthenticationError('user not authenticated')
     }
@@ -44,6 +45,9 @@ const resolvers = {
         },
         async signIn(_, args, ctx) {
             return await signIn(dbDriver, args, ctx)
+        },
+        async signOut(_, __, ctx) {
+            return await signOut(ctx)
         },
         async resetPassword(_, args, ctx) {
             return await resetPassword(dbDriver, args, ctx)

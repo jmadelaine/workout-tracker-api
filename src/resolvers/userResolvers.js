@@ -7,6 +7,7 @@ import {
     addAuthTokenToResponse,
     createPasswordResetToken,
     decodePasswordResetToken,
+    removeAuthTokenFromResponse,
 } from '../auth'
 import { createId } from '../helpers'
 import * as emailManager from '../email/emailManager'
@@ -197,6 +198,13 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     logReq(reqId, `sign in successful | userId:'${id}'`)
     const token = createAuthToken({ id })
     addAuthTokenToResponse(res, token)
+    return true
+}
+
+export const signOut = async ({ req, res }) => {
+    const { reqId, userId } = req
+    logReq(reqId, `sign out | userId: ${userId}`)
+    removeAuthTokenFromResponse(res)
     return true
 }
 

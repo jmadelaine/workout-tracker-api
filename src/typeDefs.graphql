@@ -39,6 +39,7 @@ type Query {
 type Mutation {
     signUp(email: String!, username: String!, password: String!): Boolean!
     signIn(email: String!, password: String!): Boolean!
+    signOut: Boolean!
     resetPassword(password: String!): Boolean!
     sendForgotPasswordEmail(email: String!): Boolean!
     sendEmailVerificationEmail(email: String!): Boolean!

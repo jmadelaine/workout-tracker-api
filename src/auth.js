@@ -16,6 +16,10 @@ export const addAuthTokenToResponse = (res, token, maxAge) => {
     })
 }
 
+export const removeAuthTokenFromResponse = res => {
+    res.clearCookie('authToken')
+}
+
 export const decodeAuthToken = token => {
     if (token == null) {
         return null
