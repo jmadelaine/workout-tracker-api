@@ -1,3 +1,6 @@
+// TODO: consider moving auth functionality to authResolvers file as user resolvers should
+// be related to user actions such as changing settings, name, contact info, posting statuses etc
+
 import { logReq, obfuscateString } from '../logger'
 import { openSession, closeSession } from '../database/dbConnector'
 import {

@@ -13,6 +13,7 @@ import {
     exercises,
     createWorkoutExercise,
     workoutExercises,
+    workoutExercisesByDate,
 } from './exerciseResolvers'
 import { AuthenticationError } from 'apollo-server-express'
 
@@ -34,9 +35,13 @@ const resolvers = {
             await authRequired(ctx)
             return await exercises(dbDriver)
         },
-        async workoutExercises(_, args, ctx) {
+        async workoutExercises(_, __, ctx) {
             await authRequired(ctx)
-            return await workoutExercises(dbDriver, args, ctx)
+            return await workoutExercises(dbDriver, ctx)
+        },
+        async workoutExercisesByDate(_, args, ctx) {
+            await authRequired(ctx)
+            return await workoutExercisesByDate(dbDriver, args, ctx)
         },
     },
     Mutation: {

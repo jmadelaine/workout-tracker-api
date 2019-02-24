@@ -33,7 +33,8 @@ type Query {
     isPasswordResetTokenValid(passwordResetToken: String!): Boolean!
     isUserAuthenticated: Boolean!
     exercises: [Exercise]!
-    workoutExercises(date: String!): [WorkoutExercise]!
+    workoutExercises: [WorkoutExercise]!
+    workoutExercisesByDate(date: String!): [WorkoutExercise]!
 }
 
 type Mutation {
