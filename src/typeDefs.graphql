@@ -8,33 +8,35 @@ type User {
     failedConsecutiveSignInAttempts: Int!
     passwordResetHash: String!
     isActive: Boolean!
-    userExercises: [Exercise]
-    friends: [User]
+    userExercises: [UserExercise!]!
+    friends: [User!]!
 }
 
 type Exercise {
-    id: ID!
     name: String!
-    userExercises: [WorkoutExercise]
+    userExercises: [UserExercise!]!
+}
+
+type UserExercise {
+    name: String!
+    user: User!
+    workoutExercises: [WorkoutExercise!]!
 }
 
 type WorkoutExercise {
     id: ID!
-    name: String!
-    workSets: [WorkSet]!
-}
-
-type WorkSet {
-    reps: Int!
-    weight: Int!
+    date: String!
+    reps: [Int!]!
+    weights: [String!]!
+    exercise: UserExercise!
 }
 
 type Query {
     isPasswordResetTokenValid(passwordResetToken: String!): Boolean!
     isUserAuthenticated: Boolean!
-    exercises: [Exercise]!
-    workoutExercises: [WorkoutExercise]!
-    workoutExercisesByDate(date: String!): [WorkoutExercise]!
+    exercises(nameSubstring: String): [Exercise!]!
+    userExercises: [UserExercise!]!
+    workoutExercises: [WorkoutExercise!]!
 }
 
 type Mutation {
@@ -45,10 +47,9 @@ type Mutation {
     sendForgotPasswordEmail(email: String!): Boolean!
     sendEmailVerificationEmail(email: String!): Boolean!
     createWorkoutExercise(
-        username: String!
-        exerciseName: String!
         date: String!
-        workSetsReps: [Int]!
-        workSetsWeightsInGrams: [Int]!
-    ): String
+        exerciseName: String!
+        reps: [Int!]!
+        weights: [String!]!
+    ): Boolean!
 }

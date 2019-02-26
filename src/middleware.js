@@ -9,7 +9,7 @@ export const requestIdMiddleware = (req, _, next) => {
     return next()
 }
 
-export const authMiddleware = (req, _, next) => {
+export const authenticationMiddleware = (req, _, next) => {
     const token = req.cookies.authToken
     if (token == null) {
         return next()

@@ -1,15 +1,18 @@
 import bcrypt from 'bcrypt-nodejs'
 import jsonWebToken from 'jsonwebtoken'
 
+const authTokenCookieKey = 'authToken'
+const jwtTokenAlgorithm = 'RS256'
+
 export const createAuthToken = (payload, expiresIn) => {
     return jsonWebToken.sign(payload, process.env.AUTH_TOKEN_PRIVATE_KEY, {
         expiresIn: expiresIn || process.env.AUTH_TOKEN_EXPIRY,
-        algorithm: 'RS256',
+        algorithm: jwtTokenAlgorithm,
     })
 }
 
 export const addAuthTokenToResponse = (res, token, maxAge) => {
-    res.cookie('authToken', token, {
+    res.cookie(authTokenCookieKey, token, {
         maxAge: maxAge || process.env.AUTH_COOKIE_MAX_AGE,
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
@@ -17,7 +20,7 @@ export const addAuthTokenToResponse = (res, token, maxAge) => {
 }
 
 export const removeAuthTokenFromResponse = res => {
-    res.clearCookie('authToken')
+    res.clearCookie(authTokenCookieKey)
 }
 
 export const decodeAuthToken = token => {
@@ -26,7 +29,7 @@ export const decodeAuthToken = token => {
     }
 
     return jsonWebToken.verify(token, process.env.AUTH_TOKEN_PUBLIC_KEY, {
-        algorithms: ['RS256'],
+        algorithms: [jwtTokenAlgorithm],
     })
 }
 
@@ -36,7 +39,7 @@ export const createPasswordResetToken = (payload, expiresIn) => {
         process.env.PASSWORD_RESET_TOKEN_PRIVATE_KEY,
         {
             expiresIn: expiresIn || process.env.PASSWORD_RESET_TOKEN_EXPIRY,
-            algorithm: 'RS256',
+            algorithm: jwtTokenAlgorithm,
         }
     )
 }
@@ -50,7 +53,7 @@ export const decodePasswordResetToken = token => {
         token,
         process.env.PASSWORD_RESET_TOKEN_PUBLIC_KEY,
         {
-            algorithms: ['RS256'],
+            algorithms: [jwtTokenAlgorithm],
         }
     )
 }
