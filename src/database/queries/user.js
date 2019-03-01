@@ -1,9 +1,10 @@
 const QUERIES = {
-    GET_USER_BY_ID: 'WITH $id AS id MATCH (u:User) WHERE u.id = id RETURN u',
+    GET_USER_BY_ID:
+        'WITH $id AS id MATCH (u:User) WHERE u.id = id RETURN u.isLockedOut AS isLockedOut, u.failedConsecutiveSignInAttempts AS failedConsecutiveSignInAttempts, u.lastSignIn AS lastSignIn, u.id AS id, u.isActive AS isActive, u.email AS email, u.passwordHash AS passwordHash, u.isEmailVerified AS isEmailVerified, u.username AS username',
     GET_USER_BY_EMAIL:
-        'WITH $email AS email MATCH (u:User) WHERE u.email = email RETURN u',
+        'WITH $email AS email MATCH (u:User) WHERE u.email = email RETURN u.isLockedOut AS isLockedOut, u.failedConsecutiveSignInAttempts AS failedConsecutiveSignInAttempts, u.lastSignIn AS lastSignIn, u.id AS id, u.isActive AS isActive, u.email AS email, u.passwordHash AS passwordHash, u.isEmailVerified AS isEmailVerified, u.username AS username',
     GET_USER_BY_USERNAME:
-        'WITH $username AS username MATCH (u:User) WHERE u.username = username RETURN u',
+        'WITH $username AS username MATCH (u:User) WHERE u.username = username RETURN u.username AS username',
     CREATE_USER:
         'WITH $id AS id, $username AS username, $email AS email, $passwordHash AS passwordHash CREATE (u:User { id: id, username: username, email: email, passwordHash: passwordHash, isEmailVerified: toBoolean(false), isLockedOut: toBoolean(false), failedConsecutiveSignInAttempts: toInteger(0), isActive: toBoolean(true), lastSignIn: datetime() })',
     LOCK_USER:
@@ -19,7 +20,7 @@ const QUERIES = {
 }
 
 // TODO
-// add the following fields:
+// add the following fields to user:
 // 'last logged in'
 
 export default QUERIES

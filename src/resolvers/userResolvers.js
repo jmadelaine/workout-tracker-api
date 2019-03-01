@@ -55,7 +55,7 @@ export const signUp = async (
     const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
         email,
     })
-    if (userWithEmail) {
+    if (Boolean(userWithEmail)) {
         logReq(reqId, `sign up failed | reason: email in use`)
         errorMessage = 'email is taken'
     }
@@ -65,7 +65,7 @@ export const signUp = async (
         QUERIES.GET_USER_BY_USERNAME,
         { username }
     )
-    if (userWithUsername) {
+    if (Boolean(userWithUsername)) {
         logReq(reqId, `sign up failed | reason: username in use`)
         errorMessage += 'username is taken'
     }
@@ -116,7 +116,7 @@ export const signIn = async (dbDriver, { email, password }, { req, res }) => {
         email,
     })
 
-    if (userWithEmail == null) {
+    if (!Boolean(userWithEmail)) {
         closeSession(s)
         logReq(reqId, 'sign in failed | reason: incorrect email')
         throw new UserInputError('incorrect credentials')
@@ -223,7 +223,7 @@ export const sendForgotPasswordEmail = async (dbDriver, { email }, { req }) => {
         email,
     })
 
-    if (userWithEmail == null) {
+    if (!Boolean(userWithEmail)) {
         closeSession(s)
         logReq(
             reqId,

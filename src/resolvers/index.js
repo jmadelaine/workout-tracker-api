@@ -11,6 +11,8 @@ import {
 } from './userResolvers'
 import {
     exercises,
+    exercisesWithImplementedData,
+    exercisesWithImplementedDataForUser,
     userExercises,
     createWorkoutExercise,
     workoutExercises,
@@ -34,6 +36,14 @@ const resolvers = {
         async exercises(_, args, ctx) {
             await authRequired(ctx)
             return await exercises(dbDriver, args, ctx)
+        },
+        async exercisesWithImplementedData(_, args, ctx) {
+            await authRequired(ctx)
+            return await exercisesWithImplementedData(dbDriver, args, ctx)
+        },
+        async exercisesWithImplementedDataForUser(_, __, ctx) {
+            await authRequired(ctx)
+            return await exercisesWithImplementedDataForUser(dbDriver, ctx)
         },
         async userExercises(_, __, ctx) {
             await authRequired(ctx)

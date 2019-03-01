@@ -5,18 +5,53 @@ import QUERIES from '../database/queries/exercise'
 import { cleanString, createId } from '../helpers'
 
 export const exercises = async (dbDriver, { nameSubstring }, { req }) => {
+    const { userId } = req
     const s = openSession(dbDriver)
     let exercises
     if (Boolean(nameSubstring)) {
         const cleanNameSubstring = cleanString(nameSubstring)
-        exercises = await getAllRecords(
+        // TODO if nameSubstring is 0 length, throw error
+        exercises = await getAllFields(
             s,
-            QUERIES.GET_EXERCISES_WITH_NAME_SUBSTRING,
-            { nameSubstring: cleanNameSubstring }
+            QUERIES.GET_EXERCISES_BY_NAME_SUBSTRING,
+            { userId, nameSubstring: cleanNameSubstring }
         )
     } else {
         exercises = await getAllRecords(s, QUERIES.GET_ALL_EXERCISES)
     }
+    closeSession(s)
+    return exercises
+}
+
+export const exercisesWithImplementedData = async (
+    dbDriver,
+    { nameSubstring },
+    { req }
+) => {
+    const { userId } = req
+    const s = openSession(dbDriver)
+    const cleanNameSubstring = cleanString(nameSubstring)
+    // TODO if nameSubstring is 0 length, throw error
+    const exercises = await getAllRecords(
+        s,
+        QUERIES.GET_EXERCISES_WITH_IMPLEMENTED_DATA_BY_NAME_SUBSTRING,
+        { userId, nameSubstring: cleanNameSubstring }
+    )
+    closeSession(s)
+    return exercises
+}
+
+export const exercisesWithImplementedDataForUser = async (
+    dbDriver,
+    { req }
+) => {
+    const { userId } = req
+    const s = openSession(dbDriver)
+    const exercises = await getAllRecords(
+        s,
+        QUERIES.GET_EXERCISES_WITH_IMPLEMENTED_DATA_FOR_USER,
+        { userId }
+    )
     closeSession(s)
     return exercises
 }

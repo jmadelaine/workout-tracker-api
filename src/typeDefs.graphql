@@ -23,6 +23,12 @@ type UserExercise {
     workoutExercises: [WorkoutExercise!]!
 }
 
+type ExerciseWithImplementedData {
+    name: String!
+    usersWhoImplementedCount: Int!
+    hasUserImplemented: Boolean!
+}
+
 type WorkoutExercise {
     id: ID!
     date: String!
@@ -35,6 +41,10 @@ type Query {
     isPasswordResetTokenValid(passwordResetToken: String!): Boolean!
     isUserAuthenticated: Boolean!
     exercises(nameSubstring: String): [Exercise!]!
+    exercisesWithImplementedData(
+        nameSubstring: String!
+    ): [ExerciseWithImplementedData!]!
+    exercisesWithImplementedDataForUser: [ExerciseWithImplementedData!]!
     userExercises: [UserExercise!]!
     workoutExercises: [WorkoutExercise!]!
 }
