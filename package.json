@@ -39,6 +39,8 @@
         "jsonwebtoken": "^8.4.0",
         "neo4j-driver": "^1.7.2",
         "neo4j-graphql-js": "^2.2.0",
-        "nodemailer": "^5.1.1"
+        "nodemailer": "^5.1.1",
+        "request": "^2.88.0",
+        "request-promise-native": "^1.0.7"
     }
 }

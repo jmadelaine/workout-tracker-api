@@ -6,6 +6,7 @@ type User {
     isEmailVerified: Boolean!
     isLockedOut: Boolean!
     failedConsecutiveSignInAttempts: Int!
+    lastSignIn: String!
     passwordResetHash: String!
     isActive: Boolean!
     userExercises: [UserExercise!]!

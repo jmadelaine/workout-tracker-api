@@ -17,6 +17,7 @@ import * as emailManager from '../email/emailManager'
 import { getOneRecord, runQuery } from '../database/helpers'
 import QUERIES from '../database/queries/user'
 import { UserInputError } from 'apollo-server-express'
+import { authSignIn } from '../services/authentication'
 
 // TODO: perhaps return just userId or even a boolean from db to reduce data transfer load
 export const userExists = async (dbDriver, id) => {
@@ -90,8 +91,6 @@ export const signUp = async (
     // await emailManager.sendEmailVerificationEmail(email)
     logReq(reqId, `email verification sent to ${email}`)
 
-    const token = createAuthToken({ id })
-    addAuthTokenToResponse(res, token)
     return true
 }
 
@@ -111,97 +110,19 @@ export const sendEmailVerificationEmail = async (
 export const signIn = async (dbDriver, { email, password }, { req, res }) => {
     const { reqId } = req
     logReq(reqId, `sign in attempt | email:'${obfuscateString(email)}'`)
-    const s = openSession(dbDriver)
-    const userWithEmail = await getOneRecord(s, QUERIES.GET_USER_BY_EMAIL, {
-        email,
-    })
 
-    if (!Boolean(userWithEmail)) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: incorrect email')
-        throw new UserInputError('incorrect credentials')
+    // TODO: abstract sending requests
+    // send request to service
+    const response = await authSignIn(email, password)
+
+    const { accessToken } = response
+    console.log(accessToken)
+    if (Boolean(accessToken)) {
+        addAuthTokenToResponse(res, accessToken)
+        return true
     }
 
-    const {
-        id,
-        passwordHash,
-        isEmailVerified,
-        isLockedOut,
-        failedConsecutiveSignInAttempts,
-        isActive,
-    } = userWithEmail
-    const numericFailedConsecutiveSignInAttempt = parseInt(
-        failedConsecutiveSignInAttempts
-    )
-
-    const isValidPassword = compareHash(password, passwordHash)
-    if (!isValidPassword) {
-        logReq(reqId, 'sign in failed | reason: incorrect password')
-        const failedAttempts = numericFailedConsecutiveSignInAttempt + 1
-        let errMsg = 'incorrect credentials'
-
-        const maxConsecutiveFailedSignInAttempts = 3
-        if (failedAttempts >= maxConsecutiveFailedSignInAttempts) {
-            await runQuery(s, QUERIES.LOCK_USER, { id })
-            logReq(
-                reqId,
-                `user locked out | reason: ${failedAttempts} failed consecutive sign in attempts`
-            )
-            if (failedAttempts > maxConsecutiveFailedSignInAttempts) {
-                logReq(
-                    reqId,
-                    `user attempting to sign in with ${failedAttempts} failed consecutive sign in attempts. Account should be locked after ${maxConsecutiveFailedSignInAttempts}.`,
-                    true
-                )
-            }
-            errMsg = 'user is locked out'
-        }
-
-        await runQuery(
-            s,
-            QUERIES.SET_USER_FAILED_CONSECUTIVE_SIGN_IN_ATTEMPTS,
-            { id, failedConsecutiveSignInAttempts: failedAttempts.toString() }
-        )
-
-        closeSession(s)
-
-        // TODO: we could send remaining attempts back to client
-        throw new UserInputError(errMsg)
-    }
-
-    if (!isEmailVerified) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: email not verified')
-        throw new UserInputError('email not verified')
-    }
-
-    if (!isActive) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: user is deactivated')
-        throw new UserInputError('user is deactivated')
-    }
-
-    if (isLockedOut) {
-        closeSession(s)
-        logReq(reqId, 'sign in failed | reason: user is locked out')
-        throw new UserInputError('user is locked out')
-    }
-
-    if (numericFailedConsecutiveSignInAttempt > 0) {
-        await runQuery(
-            s,
-            QUERIES.SET_USER_FAILED_CONSECUTIVE_SIGN_IN_ATTEMPTS,
-            { id, failedConsecutiveSignInAttempts: '0' }
-        )
-    }
-
-    await runQuery(s, QUERIES.SET_USER_LAST_SIGN_IN, { id })
-
-    closeSession(s)
-    logReq(reqId, `sign in successful | userId:'${id}'`)
-    const token = createAuthToken({ id })
-    addAuthTokenToResponse(res, token)
-    return true
+    return false
 }
 
 export const signOut = async ({ req, res }) => {
